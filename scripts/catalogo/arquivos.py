@@ -99,7 +99,9 @@ def write_catalog(data_path, snapshot, current, original_prices, manifest):
     app_rows = existing_rows + [[row.get(field, "") for field in APP_FIELDS] for row in current[original_count:]]
     names = {publisher_key(row[0]): row[0] for row in existing_publishers}
     names.update({publisher_key(row[PUBLISHER]): row[PUBLISHER] for row in reversed(current)})
-    publishers = [[names.get(publisher_key(item["editora"]), item["editora"]), web_url(item["url"]), web_url(item["site"])]
+    known_sites = {publisher_key(row[0]): row[2] for row in existing_publishers}
+    publishers = [[names.get(publisher_key(item["editora"]), item["editora"]), web_url(item["url"]),
+                   web_url(item["site"]) or known_sites.get(publisher_key(item["editora"]), "")]
                   for item in manifest]
     updated = (script[:match.start()] + match[1] + js_rows(app_rows)
                + ";" + match[2] + js_rows(publishers) + ";" + script[match.end():])
