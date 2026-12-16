@@ -38,7 +38,7 @@ def web_url(value):
     """Devolve o link http(s) com domínio válido, sem quebras de linha herdadas do PDF, ou vazio."""
     value = (value or "").strip()
     if re.search(r"\s+https?://", value, re.I):
-        value = value.split()[0]
+        value = re.findall(r"https?://\S+", value, re.I)[0]
     match = re.fullmatch(r"(https?://[^/?#\s]+)([/?#].*)?", value, re.I | re.S)
     if not match:
         return ""
