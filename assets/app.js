@@ -154,8 +154,16 @@ function element(tag, text, className) {
   if (className) node.className = className;
   return node;
 }
+function webUrl(value) {
+  try {
+    const url = new URL(value);
+    return !/\s/.test(value) && /^https?:$/.test(url.protocol) && /^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(url.hostname);
+  } catch {
+    return false;
+  }
+}
 function officialLink(url, label) {
-  if (!/^https?:\/\//i.test(url)) return;
+  if (!webUrl(url)) return;
   const link = element('a', label);
   link.href = url;
   link.target = '_blank';
@@ -453,7 +461,7 @@ function bookCard(book) {
   if (book.coverPrice) prices.append(element('span', 'Capa ' + book.coverPrice, 'price-detail'));
   if (book.discount !== null && book.discount > 0) prices.append(element('span', integer.format(Math.round(book.discount)) + '% de desconto', 'discount'));
   footer.append(prices);
-  if (/^https?:\/\//i.test(book.link)) {
+  if (webUrl(book.link)) {
     const link = element('a', 'Ver na editora');
     link.href = book.link;
     link.target = '_blank';
