@@ -9,9 +9,9 @@ from tempfile import NamedTemporaryFile
 
 from .campos import (
     APP_FIELDS, AUDIT_FIELDS, BASE_FIELDS, CLASS_FIELDS, COVER, DISCOUNT,
-    FAIR_NUMBER, PUBLISHER,
+    FAIR_NUMBER, LINK, PUBLISHER,
 )
-from .normalizacao import isbn_key, normalized, publisher_key, valid_isbn
+from .normalizacao import isbn_key, normalized, publisher_key, valid_isbn, web_url
 
 
 def read_csv(path):
@@ -91,10 +91,16 @@ def write_catalog(data_path, snapshot, current, original_prices, manifest):
         for field, original in zip((FAIR_NUMBER, DISCOUNT, COVER), original_prices[index]):
             if current[index][field] != original:
                 existing_rows[index][APP_FIELDS.index(field)] = current[index][field]
+    link_index = APP_FIELDS.index(LINK)
+    for row in existing_rows:
+        row[link_index] = web_url(row[link_index])
+    for row in current:
+        row[LINK] = web_url(row.get(LINK, ""))
     app_rows = existing_rows + [[row.get(field, "") for field in APP_FIELDS] for row in current[original_count:]]
     names = {publisher_key(row[0]): row[0] for row in existing_publishers}
     names.update({publisher_key(row[PUBLISHER]): row[PUBLISHER] for row in reversed(current)})
-    publishers = [[names.get(publisher_key(item["editora"]), item["editora"]), item["url"], item["site"]] for item in manifest]
+    publishers = [[names.get(publisher_key(item["editora"]), item["editora"]), web_url(item["url"]), web_url(item["site"])]
+                  for item in manifest]
     updated = (script[:match.start()] + match[1] + js_rows(app_rows)
                + ";" + match[2] + js_rows(publishers) + ";" + script[match.end():])
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", snapshot):

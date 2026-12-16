@@ -9,7 +9,7 @@ from .campos import (
     AUDIT_FIELDS, AUTHOR, CLASS_FIELDS, COVER, DISCOUNT, FAIR, FAIR_NUMBER,
     ISBN, LINK, PUBLISHER, SUBJECT, TITLE,
 )
-from .normalizacao import cents, decimal_text, isbn_key, normalized, price_text, publisher_key, valid_isbn
+from .normalizacao import cents, decimal_text, isbn_key, normalized, price_text, publisher_key, valid_isbn, web_url
 from .pdf import table_rows
 
 
@@ -172,7 +172,7 @@ def reconciliation(current, manifest, list_path, enabled, reference, reference_t
                     or (book.uncertain_layout and not reference_row)):
                 audit("Novo registro para revisão", book)
                 continue
-            row = {ISBN: book.isbn, TITLE: book.title, AUTHOR: book.author, PUBLISHER: name, SUBJECT: book.subject, LINK: book.link}
+            row = {ISBN: book.isbn, TITLE: book.title, AUTHOR: book.author, PUBLISHER: name, SUBJECT: book.subject, LINK: web_url(book.link)}
             classification = known_subjects.get(normalized(book.subject))
             values = classification.most_common(1)[0][0] if classification and len(classification) == 1 else ("A classificar", "", "")
             row.update(zip(CLASS_FIELDS[:3], values))

@@ -3,10 +3,12 @@
 import re
 import unicodedata
 from decimal import Decimal
+from urllib.parse import urlsplit
 
 
 ISBN_PREFIX = re.compile(r"^(97[89](?:-?\d){10})(?=[^\d]|$)")
 MONEY = re.compile(r"(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?")
+HOSTNAME = re.compile(r"(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]+")
 
 
 def normalized(text):
@@ -30,6 +32,22 @@ def valid_isbn(value):
         return sum((10 if digit == "X" else int(digit)) * (10 - index)
                    for index, digit in enumerate(value)) % 11 == 0
     return False
+
+
+def web_url(value):
+    """Devolve o link http(s) com domínio válido, sem quebras de linha herdadas do PDF, ou vazio."""
+    value = (value or "").strip()
+    if re.search(r"\s+https?://", value, re.I):
+        value = value.split()[0]
+    match = re.fullmatch(r"(https?://[^/?#\s]+)([/?#].*)?", value, re.I | re.S)
+    if not match:
+        return ""
+    url = match[1] + re.sub(r"\s+", "", match[2] or "")
+    try:
+        hostname = urlsplit(url).hostname or ""
+    except ValueError:
+        return ""
+    return url if HOSTNAME.fullmatch(hostname) else ""
 
 
 def cents(value):
